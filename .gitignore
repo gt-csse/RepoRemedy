@@ -2,7 +2,9 @@
 .coverage
 .DS_Store
 .vscode
+.zed
 __pycache__
 coverage.xml
 minisign_key.pri
 post_generation_instructions.html
+scratch/

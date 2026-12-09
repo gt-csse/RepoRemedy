@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gt-csse/RepoAuditorWeb/main/src/RepoAuditorWeb/schemas/json_experience_v5.schema.json",
+  "created": "2026-01-02T10:00:00Z",
+  "error": null,
+  "repositories": [
+    {
+      "arguments": {
+        "GitHub": {
+          "module": {"include": true},
+          "requirements": {"License": {"skip": false}}
+        }
+      },
+      "common_arguments": {
+        "url": "https://github.com/example-org/example-repo",
+        "pat": "/path/to/token",
+        "branch": null
+      },
+      "error": null,
+      "summary": {
+        "skipped": 1,
+        "does_not_apply": 1,
+        "success": 1,
+        "warning": 1,
+        "error": 2,
+        "total": 6
+      },
+      "results": [
+        {
+          "module": "GitHub",
+          "requirement": "License",
+          "description": "Validates the repository's license.",
+          "result": "error",
+          "context": "No license value was set.",
+          "resolution": "Add a `LICENSE` file.",
+          "rationale": "Without a license, all rights are reserved."
+        },
+        {
+          "module": "JOSS",
+          "requirement": "License",
+          "description": "Validates the license for JOSS.",
+          "result": "error",
+          "context": "No OSI-approved license was found.",
+          "resolution": "Add an OSI-approved `LICENSE` file.",
+          "rationale": null
+        },
+        {
+          "module": "GitHub",
+          "requirement": "Description",
+          "description": "Validates the repository's description.",
+          "result": "success",
+          "context": "The repository description is populated.",
+          "resolution": null,
+          "rationale": null
+        },
+        {
+          "module": "GitHub",
+          "requirement": "Topics",
+          "description": "Validates the repository's topics.",
+          "result": "warning",
+          "context": "No topics were set.",
+          "resolution": "Add topics.",
+          "rationale": null
+        },
+        {
+          "module": "GitHub",
+          "requirement": "Wiki",
+          "description": "Validates the repository's wiki setting.",
+          "result": "skipped",
+          "context": null,
+          "resolution": null,
+          "rationale": null
+        },
+        {
+          "module": "GitHub",
+          "requirement": "Pages",
+          "description": "Validates the repository's GitHub Pages setting.",
+          "result": "does_not_apply",
+          "context": null,
+          "resolution": null,
+          "rationale": null
+        }
+      ]
+    }
+  ]
+}

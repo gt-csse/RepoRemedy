@@ -25,10 +25,83 @@
 - [License](#license)
 
 ## Overview
-TODO: Complete this section
+`RepoRemedy` turns a RepoAuditorWeb report into GitHub issues, so that repository maintainers see the requirements that need attention where they already work.
+
+For each requirement in the report:
+
+| Requirement | Existing RepoRemedy issue | Action |
+| --- | --- | --- |
+| Fails | None | Create an issue describing the failure and how to resolve it. |
+| Fails | Open | Comment that it is still failing. |
+| Fails | Closed | Reopen it with a comment. |
+| Passes | Open | Close it with a comment. |
+| Not evaluated (skipped, or missing from the report) | Any | Leave it alone. |
+
+`RepoRemedy` is designed to be run repeatedly, e.g. after each audit:
+
+- **Safe to re-run.** Running the same report again changes nothing.
+- **Respects people.** An issue's description is written only when it is created; afterwards `RepoRemedy` only comments, reopens, and closes, so human edits are never overwritten. Issues changed by a person after the report was created are left alone.
+- **Shows before it acts.** By default `RepoRemedy` only prints its plan; changes are made only with `--apply`, after confirmation.
+
+`RepoRemedy` manages issues labeled `reporemedy` that carry hidden metadata identifying their requirement. See [docs/design.md](docs/design.md) for details.
 
 ### How to use `RepoRemedy`
-TODO: Complete this section
+
+#### 1. Create a report
+Run RepoAuditorWeb against a single repository and save its JSON report (schema v5).
+
+#### 2. Provide a GitHub token
+`RepoRemedy` needs a GitHub personal access token (PAT) with **triage** access or higher to the repository. Creating the `reporemedy` label requires **write** access; with triage access, create the label once by hand.
+
+Provide the token through an environment variable or a file (via `--pat` option), never on the command line:
+
+```shell
+export REPO_REMEDY_GITHUB_PAT=<token>    # or: --pat <file containing the token>
+```
+
+#### 3. Review the plan
+```shell
+RepoRemedy report.json
+```
+
+```
+Plan for 'https://github.com/example-org/example-repo' from the RepoAuditorWeb report of 2026-01-02 10:00:00 UTC:
+  Create (2):
+    GitHub/License
+    JOSS/License
+  Close (1):
+    #2 GitHub/Description
+This was a dry run; use --apply to make these changes.
+```
+
+#### 4. Apply the changes
+```shell
+RepoRemedy report.json --apply
+```
+
+`RepoRemedy` asks for confirmation once per kind of change (e.g. `Create 2 issue(s)? [y/N]`) and prints the result of each one. Use `--yes` to approve every change without prompting, e.g. in CI.
+
+#### Options
+
+| Option | Description |
+| --- | --- |
+| `--repo <url>` | GitHub repository to manage. Required when the report audited a local clone or a repository outside github.com, as the PAT is sent to that host; otherwise it must match the report's repository. |
+| `--pat <file>` | File containing the GitHub PAT; defaults to the `REPO_REMEDY_GITHUB_PAT` environment variable. |
+| `--include-warnings` | Treat warnings as failures. By default warnings are not evaluated, as most mean that a requirement could not be checked. |
+| `--apply` | Make the planned changes; without it, only the plan is shown. |
+| `--yes` | Approve every change without prompting. |
+| `--verbose` | Also list the issues that need no change, and why. |
+
+#### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success. |
+| 1 | Some changes were skipped because an issue changed during the run; run again. |
+| -1 | An error occurred, or a change failed. |
+
+#### Running on a schedule
+Don't schedule multiple `RepoRemedy` runs for the same repository at a time (e.g. use a CI concurrency group); concurrent runs may create duplicate issues.
 
 <!-- Content below this delimiter will be copied to the generated README.md file. DO NOT REMOVE THIS COMMENT, as it will cause regeneration to fail. -->
 

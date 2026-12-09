@@ -15,7 +15,10 @@ authors = [
 requires-python = ">= 3.14"
 dependencies = [
     "dbrownell-common>=0.17.4",
+    "pydantic>=2.14.4",
+    "requests>=2.34.2",
     "typer>=0.27,<0.28",
+    "urllib3>=2.8.0",
 ]
 classifiers = [
     "Operating System :: MacOS",
@@ -48,12 +51,19 @@ dev = [
     "py-minisign>=0.21.1",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
+    "responses>=0.26.3",
     "ruff>=0.16.7",
     "ty>=0.0.80",
 ]
 
+[tool.coverage.report]
+# Imports needed only by type checkers never run.
+exclude_also = ['if (t\.|typing\.)?TYPE_CHECKING:']
+
 [tool.pytest.ini_options]
 addopts = "-vvv --capture=no --cov=RepoRemedy --cov-report html --cov-report term --cov-report xml:coverage.xml --cov-fail-under=95.0"
+# Lets tests in subdirectories import the shared helpers in tests/github_json.py.
+pythonpath = ["tests"]
 
 [tool.ruff]
 line-length = 110
@@ -90,6 +100,11 @@ ignore = [
     "TRY300", # Consider moving this statement to an `else` block
     "UP032",  # Use f-string instead of `format` call
 ]
+
+[tool.ruff.lint.flake8-type-checking]
+# Pydantic and typer resolve annotations at runtime.
+runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+runtime-evaluated-decorators = ["typer.Typer.command"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 15

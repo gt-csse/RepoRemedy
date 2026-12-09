@@ -23,6 +23,22 @@
 | Sign Artifacts | `uv run --no-project --with py-minisign python -c "import minisign; minisign.SecretKey.from_file(<minisig_filename>).sign_file(<artifact_filename>, trusted_comment='<artifact_filename> v<package_version>', drop_signature=True)` | Signs artifacts using [py-minisign](https://github.com/x13a/py-minisign). Note that the private key is stored as a [GitHub secret](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions). | | :white_check_mark: |
 | Python Package Publishing | `uv publish` | Publish a python package to [PyPi](https://pypi.org/) using [uv](https://github.com/astral-sh/uv) based on settings in `pyproject.toml`. | | :white_check_mark: |
 
+## Live GitHub Tests
+`tests/github/live_test.py` (the GitHub issue API) and `tests/app_live_test.py` (the command line, with generated reports that create, update with a comment, close, and reopen issues) exercise a real GitHub repository and are skipped unless configured. Each run of both leaves three closed issues behind, as the REST API cannot delete issues.
+
+One-time setup:
+
+1. Create a sandbox repository (private is fine) at https://github.com/new, or with the [GitHub CLI](https://cli.github.com/): `gh repo create <sandbox-repo> --private`.
+2. Create the test labels: `gh label create reporemedy-live-test --repo <owner>/<sandbox-repo>` and `gh label create reporemedy --repo <owner>/<sandbox-repo>` (or under the repository's Issues > Labels).
+3. Create a [fine-grained PAT](https://github.com/settings/personal-access-tokens/new) with access to **only the sandbox repository** and the repository permission **Issues: Read and write**. Create the PAT after the repository; a PAT limited to selected repositories cannot include one that does not exist yet.
+
+Run (the PAT is prompted for so that it stays out of shell history and files):
+
+| Shell | Command Line |
+| --- | --- |
+| bash | `read -rsp "GitHub PAT: " RR_LIVE_TEST_GITHUB_PAT && export RR_LIVE_TEST_GITHUB_PAT RR_LIVE_TEST_GITHUB_URL=https://github.com/<owner>/<sandbox-repo> && uv run pytest tests/github/live_test.py tests/app_live_test.py --no-cov` |
+| PowerShell | `$env:RR_LIVE_TEST_GITHUB_URL = "https://github.com/<owner>/<sandbox-repo>"; $env:RR_LIVE_TEST_GITHUB_PAT = Read-Host "GitHub PAT" -MaskInput; uv run pytest tests/github/live_test.py tests/app_live_test.py --no-cov` |
+
 ## Semantic Versioning
 Every commit that changes a file listed in `src/AutoGitSemVer.yaml` increments the patch version. Include `+minor` or `+major` in a commit message to increment the minor or major version instead.
 
